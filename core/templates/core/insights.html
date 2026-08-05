@@ -1,0 +1,531 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    html {
+        scroll-behavior: smooth;
+    }
+
+    section[id^="sec-"] {
+        scroll-margin-top: 130px;
+    }
+
+    .nav-btn {
+        color: #495057;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        font-weight: 600;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .nav-btn:hover {
+        color: #0d6efd;
+        background-color: #e9ecef;
+        border-color: #ced4da;
+    }
+
+    .nav-btn.active {
+        color: #fff !important;
+        background-color: #0d6efd !important;
+        border-color: #0d6efd !important;
+        box-shadow: 0 2px 4px rgba(13, 110, 253, 0.25);
+    }
+</style>
+
+<div class="container py-4">
+
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="fw-bold display-5">賽前數據洞察</h1>
+            <p class="lead text-muted">從評分機制差異、球隊特徵到球星價值，全方位剖析 2026 世界盃戰局</p>
+            <hr class="w-25 mx-auto border-primary border-2 opacity-75">
+        </div>
+    </div>
+
+    <div class="sticky-top bg-white pt-2 pb-3 mb-4 border-bottom z-2 shadow-sm" style="top: 56px;">
+        <ul class="nav nav-pills justify-content-center gap-2" id="insights-nav">
+            <li class="nav-item">
+                <a class="nav-link nav-btn active" href="#sec-ranking-diff">
+                    <i class="bi bi-calculator me-1"></i>評分機制差異
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link nav-btn" href="#sec-ranking">
+                    <i class="bi bi-trophy me-1"></i>評分機制驗證
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link nav-btn" href="#sec-style">
+                    <i class="bi bi-person-lines-fill me-1"></i>陣容風格差異
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link nav-btn" href="#sec-value">
+                    <i class="bi bi-currency-dollar me-1"></i>球員身價關係
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link nav-btn" href="#sec-club">
+                    <i class="bi bi-building me-1"></i>世代與俱樂部
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <section id="sec-ranking-diff" class="mb-5 pt-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-secondary text-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-calculator me-2"></i>FIFA 世界排名 vs. Elo 積分系統計算邏輯</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <div class="col-md-6 border-end-md">
+                        <div class="p-3 bg-light rounded border h-100">
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="badge bg-primary fs-6 me-2">FIFA</span>
+                                <h6 class="fw-bold mb-0 text-dark">官方 SUM 演算法 (2018年後)</h6>
+                            </div>
+                            <p class="small text-muted mb-3">
+                                FIFA 現行使用調整後的 Elo 變體（SUM 模式），依據預期結果與實際結果加減分。
+                            </p>
+                            <ul class="list-unstyled small text-secondary mb-0">
+                                <li class="mb-2">
+                                    <strong class="text-dark"><i class="bi bi-award me-1 text-primary"></i>賽事權重 (Importance, I)：</strong><br>
+                                    友誼賽 (I=10) < 洲際盃預選賽 (I=25) < 世界盃決賽圈 (I=50~60)。
+                                </li>
+                                <li class="mb-2">
+                                    <strong class="text-dark"><i class="bi bi-shield-check me-1 text-primary"></i>淘汰賽保護機制：</strong><br>
+                                    淘汰賽階段若落敗**不扣分**，以鼓勵強隊進入淘汰賽後勇於進攻。
+                                </li>
+                                <li>
+                                    <strong class="text-dark"><i class="bi bi-exclamation-circle me-1 text-primary"></i>限制與滯後：</strong><br>
+                                    因受限於保護機制與採集時間點，更新頻率較慢，且對非正式大賽的極端連勝響應不夠迅速。
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded border h-100">
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="badge bg-success fs-6 me-2">Elo</span>
+                                <h6 class="fw-bold mb-0 text-dark">世界足球 Elo 評分 (World Football Elo)</h6>
+                            </div>
+                            <p class="small text-muted mb-3">
+                                源自西洋棋排名系統，純粹以「實力差距」與「每場比賽勝負與淨勝球」進行動態修正。
+                            </p>
+                            <ul class="list-unstyled small text-secondary mb-0">
+                                <li class="mb-2">
+                                    <strong class="text-dark"><i class="bi bi-bar-chart-line me-1 text-success"></i>淨勝球加權 (Goal Difference)：</strong><br>
+                                    將「勝負差距」納入考量（如大勝 3 球以上會獲得更高權重加分）。
+                                </li>
+                                <li class="mb-2">
+                                    <strong class="text-dark"><i class="bi bi-house-door me-1 text-success"></i>主客場校正 (Home Advantage)：</strong><br>
+                                    計算時自動給予主隊約 +100 分的期望值修正，能更精準反映客戰難度。
+                                </li>
+                                <li>
+                                    <strong class="text-dark"><i class="bi bi-lightning-charge me-1 text-success"></i>即時動態性：</strong><br>
+                                    每場比賽後立即更新，能極快反應球隊近期近況、黑馬崛起的真實戰力。
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-ranking" class="mb-5 pt-3">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-secondary text-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-bar-chart-steps me-2"></i>FIFA Ranking 與 Elo Ratings 差異比較，排名壓縮 1~48</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-7 text-center">
+                        <img src="{% static 'core/assets/img/09.FIFA ELO 排名差距.png' %}" 
+                             class="img-fluid rounded shadow-sm border img-zoomable" 
+                             alt="FIFA Ranking 與 Elo Ratings 差異比較" 
+                             style="cursor: pointer;">
+                        <small class="text-muted d-block mt-2"><i class="bi bi-search me-1"></i>點擊圖片可放大檢視細節</small>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="bg-light p-3 rounded border">
+                            <h6 class="fw-bold text-primary mb-3"><i class="bi bi-lightbulb-fill me-1"></i>數據核心洞察 (Insights)</h6>
+                            <ul class="list-unstyled mb-0 small text-secondary">
+                                <li class="mb-2">
+                                    <strong class="text-dark">被低估黑馬（Elo 高於 FIFA）：</strong><br>
+                                    例如<span class="badge bg-success-subtle text-success border border-success">挪威 (+6)</span>、<span class="badge bg-success-subtle text-success border border-success">日本 (+3)</span> 與 <span class="badge bg-success-subtle text-success border border-success">維德角 (+4)</span>。這些球隊近期對抗強度高，實際戰力顯著高於傳統 FIFA 排名。
+                                </li>
+                                <li class="mb-2">
+                                    <strong class="text-dark">被高估強權（FIFA 高於 Elo）：</strong><br>
+                                    例如<span class="badge bg-danger-subtle text-danger border border-danger">墨西哥 (-9)</span>、<span class="badge bg-danger-subtle text-danger border border-danger">巴拿馬 (-8)</span> 與 <span class="badge bg-danger-subtle text-danger border border-danger">摩洛哥 (-6)</span>。受到洲際盃賽積分加值影響，FIFA 排名存在些許歷史包袱溢價。
+                                </li>
+                                <li>
+                                    <strong class="text-dark">頂尖強權極度一致：</strong><br>
+                                    <span class="badge bg-primary-subtle text-primary border border-primary">阿根廷 (#1)</span>、<span class="badge bg-primary-subtle text-primary border border-primary">西班牙 (#2)</span>、<span class="badge bg-primary-subtle text-primary border border-primary">法國 (#3)</span> 等前六名雙系統完全重合，顯示世界頂級球隊的穩定度。
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-header bg-light py-3 border-0">
+                        <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-exclamation-triangle-fill me-2 text-warning"></i>小組賽強弱認定分歧對局</h6>
+                    </div>
+                    <div class="card-body text-center d-flex flex-column justify-content-between p-3">
+                        <img src="{% static 'core/assets/img/10.FIFA ELO 差異對局.png' %}" 
+                             class="img-fluid rounded border mb-2 img-zoomable" 
+                             alt="小組賽強弱認定分歧對局" 
+                             style="cursor: pointer; height: 260px; width: 100%; object-fit: contain;">
+                        <p class="small text-muted text-start mt-2 mb-0">
+                            <strong>分歧點：</strong><br>篩選出 FIFA 與 Elo 認定強弱倒置的關鍵對局<br>（如：澳洲 vs. 土耳其、加納 vs. 巴拿馬）。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-header bg-light py-3 border-0">
+                        <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-check-circle-fill me-2 text-success"></i>Elo Ratings 準確度參考</h6>
+                    </div>
+                    <div class="card-body text-center d-flex flex-column justify-content-between p-3">
+                        <img src="{% static 'core/assets/img/11.FIFA ELO 準確度評估.png' %}" 
+                             class="img-fluid rounded border mb-2 img-zoomable" 
+                             alt="FIFA ELO 準確度評估" 
+                             style="cursor: pointer; height: 260px; width: 100%; object-fit: contain;">
+                        <p class="small text-muted text-start mt-2 mb-0">
+                            <strong>驗證結果：</strong><br>在所有分歧對局中，最終賽果與預期進球數 (xG) 均全面印證了 **Elo 看好方勝出**，證明 Elo 對冷門戰局具備更高精準度。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-style" class="mb-5 pt-3">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-secondary text-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-person-height me-2"></i>各洲球隊身高分佈與 Elo Ratings 戰術矩陣</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <div class="col-lg-6 border-end-lg">
+                        <div class="text-center mb-3">
+                            <h6 class="fw-bold text-dark"><i class="bi bi-bar-chart-line me-1"></i>各洲平均身高分佈</h6>
+                            <img src="{% static 'core/assets/img/06.各洲球隊身高分佈.png' %}" 
+                                 class="img-fluid rounded border shadow-sm img-zoomable" 
+                                 alt="各洲球隊平均身高分佈" 
+                                 style="cursor: pointer; height: 320px; width: 100%; object-fit: contain;">
+                        </div>
+                        <div class="bg-light p-3 rounded small text-secondary">
+                            <strong class="text-dark d-block mb-1">💡 洲際特徵洞察：</strong>
+                            <ul class="mb-0 ps-3">
+                                <li><strong>歐洲 (UEFA) 顯著制高：</strong><br>平均身高居各大洲之冠（挪威高達 187.2 cm），高空球與體能對抗優勢極強。</li>
+                                <li><strong>亞洲 (AFC) / 非洲 (CAF) 跨度最大：</strong><br>分佈最為分散（如沙烏地 178.4 cm vs. 伊朗 183.7 cm），體型策略各異。</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="text-center mb-3">
+                            <h6 class="fw-bold text-dark"><i class="bi bi-grid-3x3-gap me-1"></i>平均身高 vs. Elo Ratings 戰術四分位</h6>
+                            <img src="{% static 'core/assets/img/07.身高排名關係.png' %}" 
+                                 class="img-fluid rounded border shadow-sm img-zoomable" 
+                                 alt="各隊平均身高 vs. Elo Ratings 關係圖" 
+                                 style="cursor: pointer; height: 320px; width: 100%; object-fit: contain;">
+                        </div>
+                        <div class="bg-light p-3 rounded small text-secondary">
+                            <strong class="text-dark d-block mb-1">💡 四分限戰術風格：</strong>
+                            <ul class="mb-0 ps-3">
+                                <li><strong>【左上】不高/夠強（地面傳控型）：</strong><br>阿根廷 (179.6 cm)、西班牙，不靠身高優勢，憑藉極致腳下技術與戰術流暢度站在世界之巔。</li>
+                                <li><strong>【右上】夠高/夠強（高低混合型）：</strong><br>法國、英格蘭、巴西，兼具空戰對抗與腳下發揮的全面能力。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-light py-3 border-0">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-hourglass-split me-2 text-primary"></i>平均年齡 vs. Elo Ratings 陣容成熟度矩陣</h6>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-7 text-center">
+                        <img src="{% static 'core/assets/img/04.年齡排名關係.png' %}" 
+                             class="img-fluid rounded border shadow-sm img-zoomable" 
+                             alt="平均年齡 vs. Elo Ratings 關係圖" 
+                             style="cursor: pointer;">
+                        <small class="text-muted d-block mt-2"><i class="bi bi-search me-1"></i>點擊圖片可放大檢視細節</small>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="bg-light p-3 rounded border">
+                            <h6 class="fw-bold text-primary mb-3"><i class="bi bi-lightbulb-fill me-1"></i>陣容年齡結構 key Insights</h6>
+                            <ul class="list-unstyled mb-0 small text-secondary">
+                                <li class="mb-3">
+                                    <strong class="text-dark">【左上】年輕/高戰力（未來可期）：</strong><br>
+                                    <span class="badge bg-primary-subtle text-primary border border-primary">西班牙 (26.7歲)</span>、<span class="badge bg-primary-subtle text-primary border border-primary">法國 (27.0歲)</span>、<span class="badge bg-primary-subtle text-primary border border-primary">英格蘭 (27.3歲)</span>。<br>
+                                    核心球員已累積豐富國際賽經驗（Caps 均破 750+），且處於黃金上升期。
+                                </li>
+                                <li class="mb-3">
+                                    <strong class="text-dark">【右上】成熟/高戰力（交替關鍵期）：</strong><br>
+                                    <span class="badge bg-warning-subtle text-danger border border-warning">阿根廷 (29.1歲)</span><span class="badge bg-warning-subtle text-danger border border-warning">巴西 (29.4歲)</span>。<br>
+                                    擁有無可比擬的大賽經驗，但陣容高齡化面臨體能與世代交替考驗。
+                                </li>
+                                <li>
+                                    <strong class="text-dark">【右下】年長/戰力低（經驗豐富但換血遲緩）：</strong><br>
+                                    <span class="badge bg-success-subtle text-success border border-success">伊朗 (30.5歲)</span>、<span class="badge bg-success-subtle text-success border border-success">卡達 (30.4歲)</span> 等隊伍國際賽出場數高，但受限於技術與體能的邊際效益遞減，目前與未來戰力皆缺乏競爭力。
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-value" class="mb-5 pt-3">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-secondary text-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-cash-stack me-2"></i>各洲陣容位置身價分佈與結構比較</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-7 text-center">
+                        <img src="{% static 'core/assets/img/02.各洲球隊位置身價比.png' %}" 
+                             class="img-fluid rounded border shadow-sm img-zoomable" 
+                             alt="各洲陣容分配與球員位置身價比對" 
+                             style="cursor: pointer;">
+                        <small class="text-muted d-block mt-2"><i class="bi bi-search me-1"></i>點擊圖片可放大檢視細節</small>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="bg-light p-3 rounded border">
+                            <h6 class="fw-bold text-primary mb-3"><i class="bi bi-lightbulb-fill me-1"></i>位置身價關係洞察</h6>
+                            <ul class="list-unstyled mb-0 small text-secondary">
+                                <li class="mb-3">
+                                    <strong class="text-dark">前鋒 (FWD) 價值凸顯地位：</strong><br>
+                                    前鋒的平均身價明顯高於其他位置，凸顯進攻之於足球的重要性，頂級進球者不僅佔據大部分的球隊預算，通常也是球隊的戰術核心。
+                                </li>
+                                <li class="mb-3">
+                                    <strong class="text-dark">美洲奉行 [進攻] 就是防守：</strong><br>
+                                    無論是北美或是南美，進攻球員的身價占比都在40附近%，其中北美的中場身價占比最低，極大比例採取防守反擊戰術，跳過中場組織行為。
+                                </li>
+                                <li>
+                                    <strong class="text-dark">AFC(亞洲) 防守是選擇還是無奈：</strong><br>
+                                    亞洲球隊前鋒(FWD)平均身價占比僅有24.3，顯示進攻火力相對薄弱，然而前鋒是身價最高的位置，占比最低意缺乏競爭力的進攻品質與該部位的數量稀缺。
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-light py-3 border-0">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-person-badge-fill me-2 text-danger"></i>超級球星依賴度與身價佔比雙視角對比</h6>
+            </div>
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <img src="{% static 'core/assets/img/03.明星球員身價比.png' %}" 
+                         class="img-fluid rounded border shadow-sm img-zoomable" 
+                         alt="超級球星依賴度與身價佔比雙視角對比" 
+                         style="cursor: pointer;">
+                    <small class="text-muted d-block mt-2"><i class="bi bi-search me-1"></i>點擊圖片可放大檢視細節</small>
+                </div>
+
+                <div class="bg-light p-3 rounded border">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <h6 class="fw-bold text-primary mb-0">
+                            <i class="bi bi-exclamation-octagon-fill me-1 text-danger"></i>單一球星依賴度 key Insights :
+                        </h6>
+                        <span class="small text-muted">對手面對的是一支球隊，還是一個人</span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="p-2 bg-white rounded border h-100">
+                                <span class="badge bg-danger mb-1">極度依賴</span>
+                                <div class="fw-bold text-dark small">烏茲別克：Khusanov (58.7%)</div>
+                                <div class="text-muted border-top pt-1 mt-1" style="font-size: 0.75rem;">個人身價即佔全隊近六成，為本屆依賴度最高之隊伍。</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="p-2 bg-white rounded border h-100">
+                                <span class="badge bg-warning text-dark mb-1">單核驅動</span>
+                                <div class="fw-bold text-dark small">挪威：Haaland (200M / 33.9%)</div>
+                                <div class="fw-bold text-dark small">厄瓜多：Caicedo (100M / 27.5%)</div>
+                                <div class="text-muted border-top pt-1 mt-1" style="font-size: 0.75rem;">強大個體能力能拉高球隊上限，但球星傷退風險極高。</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="p-2 bg-white rounded border h-100">
+                                <span class="badge bg-success mb-1">強度均勻分佈</span>
+                                <div class="fw-bold text-dark small">西班牙、法國、葡萄牙、英格蘭</div>
+                                <div class="text-muted border-top pt-1 mt-1" style="font-size: 0.75rem;">最高身價球員僅佔全隊 9~16%，陣容深度雄厚且戰術容錯率高。</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-club" class="mb-5 pt-3">   
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-secondary text-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-stars me-2"></i>明日之星 vs. 傳奇終章</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <img src="{% static 'core/assets/img/05.新舊球星.png' %}" 
+                         class="img-fluid rounded border shadow-sm img-zoomable" 
+                         alt="明日之星 vs 傳奇終章" 
+                         style="cursor: pointer;">
+                    <small class="text-muted d-block mt-2"><i class="bi bi-search me-1"></i>點擊圖片可放大檢視細節</small>
+                </div>
+
+                <div class="bg-light p-3 rounded border">
+                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-arrow-repeat me-1"></i>世代交替 key Insights</h6>                   
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-white rounded border h-100">
+                                <strong class="text-dark d-block mb-2"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>新世代力量 ：</strong>
+                                <p class="small text-secondary mb-0">
+                                    Lamine Yamal (18歲, €200M)、Jude Bellingham (22歲, €130M) 、Erling Braut Håland (26歲, €200M) 與 Kylian Mbappé (27歲, €180M) 登頂全球身價巔峰，代表足球世界的主力話語權已過渡至新一代巨星。
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="p-3 bg-white rounded border h-100">
+                                <strong class="text-dark d-block mb-2"><i class="bi bi-award-fill text-primary me-1"></i>傳奇告別戰 ：</strong>
+                                <p class="small text-secondary mb-0">
+                                    Lionel Messi (39歲, €15M) 與 Cristiano Ronaldo (41歲, €10M) 雖因年齡導致市場價值下滑，但仍是各自國家隊精神領袖與戰術核心。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-light py-3 border-0">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-building-fill me-2 text-primary"></i>最具影響力的職業俱樂部</h6>
+            </div>
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <img src="{% static 'core/assets/img/12.俱樂部影響力.png' %}" 
+                         class="img-fluid rounded border shadow-sm img-zoomable" 
+                         alt="最有影響力的俱樂部" 
+                         style="cursor: pointer;">
+                    <small class="text-muted d-block mt-2"><i class="bi bi-search me-1"></i>點擊圖片可放大檢視細節</small>
+                </div>
+
+                <div class="bg-light p-3 rounded border">
+                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-pie-chart-fill me-1"></i>俱樂部資源分佈 Insights</h6>                    
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="p-3 bg-white rounded border h-100">
+                                <strong class="text-dark d-block mb-1"><i class="bi bi-trophy-fill text-warning me-1"></i>豪門資源霸權</strong>
+                                <p class="small text-secondary mb-0">
+                                    曼城 (Manchester City) 與巴黎聖日耳曼 (PSG) 在參賽人數（16+ 人）與徵召球員總身價（均突破 €1B）上呈現雙重壟斷。
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="p-3 bg-white rounded border h-100">
+                                <strong class="text-dark d-block mb-1"><i class="bi bi-globe2 text-info me-1"></i>五大聯賽支配力</strong>
+                                <p class="small text-secondary mb-0">
+                                    世界盃過半數的頂級戰力集中於英超、西甲、德甲、意甲與法甲，五大俱樂部的賽程密集度與球員疲勞度將直接影響國家隊表現。
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="p-3 bg-white rounded border h-100">
+                                <strong class="text-dark d-block mb-1"><i class="bi bi-graph-up-arrow text-success me-1"></i>沙特聯的崛起</strong>
+                                <p class="small text-secondary mb-0">
+                                    受惠於雄厚的資金支援與星級陣容，Al Hilal SC 影響力近年顯著提升，展現歐洲以外聯賽的擴張實力。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<div class="modal fade" id="globalImageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-transparent border-0 shadow-none">
+            <div class="modal-body text-center p-0 position-relative">
+                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                <img id="globalModalImage" src="" class="img-fluid rounded shadow-lg border border-secondary" alt="">
+                <p id="globalModalCaption" class="text-white-50 mt-2 small mb-0"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const sections = document.querySelectorAll('section[id^="sec-"]');
+    const navLinks = document.querySelectorAll('#insights-nav .nav-link');
+
+    function changeActiveNav() {
+        let currentSectionId = '';
+        
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop - 150;
+            const sectionHeight = section.offsetHeight;
+            if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
+                currentSectionId = section.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === '#' + currentSectionId) {
+                link.classList.add('active');
+            }
+        });
+    }
+
+    window.addEventListener('scroll', changeActiveNav);
+
+    const modalElement = document.getElementById('globalImageModal');
+    
+    if (modalElement && typeof bootstrap !== 'undefined') {
+        const globalModal = new bootstrap.Modal(modalElement);
+        const modalImg = document.getElementById('globalModalImage');
+        const modalCaption = document.getElementById('globalModalCaption');
+
+        document.querySelectorAll('.img-zoomable').forEach(img => {
+            img.addEventListener('click', function () {
+                modalImg.src = this.src;
+                modalImg.alt = this.alt;
+                modalCaption.textContent = this.alt;
+                globalModal.show();
+            });
+        });
+    }
+});
+</script>
+
+{% endblock %}

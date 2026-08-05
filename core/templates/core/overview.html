@@ -1,0 +1,607 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    html {
+        scroll-behavior: smooth;
+    }
+
+    section[id^="sec-"] {
+        scroll-margin-top: 130px;
+    }
+
+    .nav-btn {
+        color: #495057;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        font-weight: 600;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .nav-btn:hover {
+        color: #0d6efd;
+        background-color: #e9ecef;
+        border-color: #ced4da;
+    }
+
+    .nav-btn.active {
+        color: #fff !important;
+        background-color: #0d6efd !important;
+        border-color: #0d6efd !important;
+        box-shadow: 0 2px 4px rgba(13, 110, 253, 0.25);
+    }
+
+    .code-badge {
+        font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size: 0.875em;
+    }
+</style>
+
+<div class="container py-4">
+
+    <div class="row mb-4 text-center">
+        <div class="col-12">
+            <h1 class="fw-bold display-5 text-dark mb-2">📌 專題大綱與系統架構總覽</h1>
+            <p class="lead text-muted">包含研究動機、跨平台部署、Django MVT 架構、路由對照、MySQL ERD 與專題結構</p>
+            <hr class="w-25 mx-auto border-primary border-2 opacity-75">
+        </div>
+    </div>
+
+    <div class="sticky-top bg-white pt-2 pb-3 mb-4 border-bottom z-2 shadow-sm" style="top: 56px;">
+        <ul class="nav nav-pills justify-content-center gap-2 flex-wrap" id="overview-nav">
+            <li class="nav-item">
+                <a class="nav-link nav-btn active" href="#sec-motivation">
+                    <i class="bi bi-compass me-1"></i>主題簡介
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link nav-btn" href="#sec-infrastructure">
+                    <i class="bi bi-diagram-3 me-1"></i>系統架構
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link nav-btn" href="#sec-lifecycle">
+                    <i class="bi bi-cpu me-1"></i>MVT 架構
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link nav-btn" href="#sec-routing">
+                    <i class="bi bi-signpost-split me-1"></i>路由對照
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link nav-btn" href="#sec-erd">
+                    <i class="bi bi-database me-1"></i>資料庫模型
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link nav-btn" href="#sec-summary">
+                    <i class="bi bi-flag-fill me-1"></i>專題總結
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <section id="sec-motivation" class="mb-5 pt-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-secondary text-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-compass me-2"></i>
+                  2026 世界盃 專題背景
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-5 text-center">
+                        <img src="{% static 'core/assets/img/tactics.png' %}" 
+                             class="img-fluid rounded border shadow-sm img-zoomable" 
+                             alt="Football Tactics 足球戰術圖" 
+                             style="cursor: pointer;">                       
+                    </div>
+
+                    <div class="col-lg-7">
+                        <div class="p-3 bg-light rounded border h-100">
+                            <h5 class="fw-bold text-primary mb-3">世界盃簡介</h5>
+                            <p class="text-muted lh-base mb-0">
+                                四年一次的世界盃，聚集了全球頂尖球員與充滿文化特色的各國球隊，這正是賽事最迷人、最值得一看的理由！除了隨著比賽的節奏感受熱鬧的之外，數據更能讓人了解球隊的戰術決策，賽局優劣的原因，除了比賽的緊張感，更能明瞭掌握球隊勝敗的靈魂人物，主教練對戰局的影響力。這份報告探討多維度的數據，逐步探討足球世界的結構，以及決定比賽輸贏的隱形關鍵。讓你更懂世界盃！
+                            </p>
+                        </div>
+                    </div>
+
+<div class="col-12">
+    <div class="p-4 bg-light rounded border">
+        <h6 class="fw-bold text-success mb-3 d-flex align-items-center">
+            <i class="bi bi-graph-up-arrow me-2"></i>本報告核心數據價值與章節導覽
+        </h6>
+        
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-primary-subtle text-primary rounded-pill me-2">01</span>
+                            <h6 class="fw-bold mb-0">球隊身價與體質</h6>
+                        </div>
+                        <ul class="small text-muted ps-3 mb-0 lh-base">
+                            <li><strong>身價佈局：</strong><br>各洲球隊與位置身價占比差異。</li>
+                            <li><strong>明星效應：</strong><br>明星球員身價比重對團隊的影響。</li>
+                            <li><strong>物理條件：</strong><br>球隊/各洲之年齡與身高分佈結構。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-success-subtle text-success rounded-pill me-2">02</span>
+                            <h6 class="fw-bold mb-0">排名機制的比較</h6>
+                        </div>
+                        <ul class="small text-muted ps-3 mb-0 lh-base">
+                            <li><strong>FIFA vs ELO：</strong><br>兩種排名機制的排名分歧。</li>
+                            <li><strong>爭議對局：</strong><br>聚焦排名順序有差異的小組賽事。</li>
+                            <li><strong>機制檢驗：</strong><br>驗證哪種排名機制更能準確預測賽果。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-warning-subtle text-danger rounded-pill me-2">03</span>
+                            <h6 class="fw-bold mb-0">俱樂部與世代傳承</h6>
+                        </div>
+                        <ul class="small text-muted ps-3 mb-0 lh-base">
+                            <li><strong>人才輸送：</strong><br>各俱樂部參賽人數與總身價排名。</li>
+                            <li><strong>世代交替：</strong><br>聚焦「明日之星」與「傳奇老將」。</li>
+                            <li><strong>戰力關係：</strong><br>身高、年齡與球隊的潛在關聯。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-infrastructure" class="mb-5 pt-3">
+        
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-secondary text-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-diagram-3 me-2"></i>Windows 至 Linux 開發與部署架構</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-8 text-center">
+                        <img src="{% static 'core/assets/img/system structure.png' %}" 
+                             class="img-fluid rounded border shadow-sm img-zoomable" 
+                             alt="Windows 到 Linux 專題開發與部署架構圖" 
+                             style="cursor: pointer;">
+                        <small class="text-muted d-block mt-2"><i class="bi bi-search me-1"></i>點擊圖片可放大檢視細節</small>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="bg-light p-3 rounded border">
+                            <h6 class="fw-bold text-primary mb-2"><i class="bi bi-pc-horizontal me-1"></i>跨平台開發與部署流程</h6>
+                            <ul class="list-unstyled mb-0 small text-secondary">
+                                <li class="mb-2">
+                                    <strong class="text-dark">1. Windows 端（數據分析與系統構建）：</strong><br>
+                                    包含主題挑選 (2026 世界盃)、Kaggle 資料收集、Pandas/NumPy 整理、MySQL 資料匯入、Matplotlib/Seaborn 視覺化分析與 Django 環境建立。
+                                </li>
+                                <li class="mb-2">
+                                    <strong class="text-dark">2. 虛擬主機與共享資料夾：</strong><br>
+                                    透過 VirtualBox 建立 Ubuntu 環境，利用共享資料夾 (<code class="code-badge text-danger">/media/sf_project</code>) 實現 Windows 與 Linux 間的檔案同步與資料匯入。
+                                </li>
+                                <li>
+                                    <strong class="text-dark">3. Linux 端（Web 服務部署）：</strong><br>
+                                    在 Ubuntu 設置 Django, MySQL， Gunicorn， Nginx  環境，由 <code class="code-badge text-danger">/var/www/project</code> 對外提供 Web 介面服務。
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-lifecycle" class="mb-5 pt-3">
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-secondary text-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-cpu me-2"></i>Client-Server 互動圖與專案目錄結構</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-8 text-center">
+                        <img src="{% static 'core/assets/img/Folders Client Relation.png' %}" 
+                             class="img-fluid rounded border shadow-sm img-zoomable" 
+                             alt="Folders Client Relation 架構圖" 
+                             style="cursor: pointer;">
+                        <small class="text-muted d-block mt-2"><i class="bi bi-search me-1"></i>點擊圖片可放大檢視細節</small>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="bg-light p-3 rounded border mb-3">
+                            <h6 class="fw-bold text-primary mb-2"><i class="bi bi-layers-half me-1"></i>核心層級與機制</h6>
+                            <ul class="list-unstyled mb-0 small text-secondary">
+                                <li class="mb-2">
+                                    <strong class="text-dark">1. Web / WSGI Server：</strong><br>
+                                    Nginx 處理靜態檔案（Assets/CSS/JS），WSGI/ASGI (Gunicorn) 處理動態請求。
+                                </li>
+                                <li class="mb-2">
+                                    <strong class="text-dark">2. Middlewares 中間件：</strong><br>
+                                    負責 Security、Session 檢驗與 CSRF 安全防護，並於 Response 階段進行 Header/Cookie 與內容壓縮處理。
+                                </li>
+                                <li class="mb-2">
+                                    <strong class="text-dark">3. URL Router & Controller：</strong><br>
+                                    根據 <code class="code-badge text-danger">urls.py</code> 匹配路由後交由 <code class="code-badge text-danger">views.py</code> 執行邏輯處理。
+                                </li>
+                                <li>
+                                    <strong class="text-dark">4. ORM & Template：</strong><br>
+                                    經由 ORM 與 MySQL 交互，並將數據帶入 <code class="code-badge text-danger">templates/core/</code> 進行 HTML 渲染。
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-white p-3 rounded border">
+                            <h6 class="fw-bold text-dark mb-2"><i class="bi bi-folder-symlink me-1 text-warning"></i>專案目錄結構 (`wc26/`)</h6>
+                            <pre class="bg-dark text-light p-2 rounded mb-0" style="font-size: 0.75rem;">
+manage.py
+wc26/
+├── settings.py
+└── urls.py (全域路由)
+core/
+├── urls.py (應用路由)
+├── views.py (控制器)
+├── models.py (ORM 模型)
+├── templates/core/ (前端範本)
+└── static/core/ (靜態資源)</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-routing" class="mb-5 pt-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-secondary text-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-signpost-split me-2"></i>URL Pattern 與 View / Template 渲染映射</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 text-left">
+                        <thead class="table-light">
+                            <tr>
+                                <th>功能分類</th>
+                                <th>URL Pattern</th>
+                                <th>對應函式 (View Function)</th>
+                                <th>渲染目標 (Template)</th>
+                                <th>說明</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            <tr>
+                                <td class="fw-bold"><span class="badge bg-secondary">首頁</span></td>
+                                <td><code class="code-badge text-primary">/</code></td>
+                                <td><code>views.overviews</code></td>
+                                <td class="text-muted"><span class="badge bg-outline-dark border text-dark">overview.html</span></td>
+                                <td>導向至專題導覽頁</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold"><span class="badge bg-info">專題導覽</span></td>
+                                <td><code class="code-badge text-primary">/overview/</code></td>
+                                <td><code>views.overviews</code></td>
+                                <td class="text-muted"><span class="badge bg-outline-dark border text-dark">overview.html</span></td>
+                                <td>專題結構</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold"><span class="badge bg-success">賽前分析</span></td>
+                                <td><code class="code-badge text-primary">/insights/</code></td>
+                                <td><code>views.insights</code></td>
+                                <td class="text-muted"><span class="badge bg-outline-dark border text-dark">insights.html</span></td>
+                                <td>球隊靜態數據分析</td>
+                            </tr>                           
+                            <tr>
+                                <td class="fw-bold"><span class="badge bg-danger">球隊資料</span></td>
+                                <td><code class="code-badge text-primary">/dashboard/</code></td>
+                                <td><code>view.dashboard</code></td>
+                                <td><span class="badge bg-outline-dark border text-dark">dashboard.html</span></td>
+                                <td>球隊整體數據儀表板</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold"><span class="badge bg-warning text-dark">球隊比較</span></td>
+                                <td><code class="code-badge text-primary">/compare/</code></td>
+                                <td><code>view.compare</code></td>
+                                <td><span class="badge bg-outline-dark border text-dark">compare.html</span></td>
+                                <td>兩隊雙向數據比較與對決分析</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold"><span class="badge bg-primary">賽程結果</span></td>
+                                <td><code class="code-badge text-primary">/matches/</code></td>
+                                <td><code>views.match_list</code></td>
+                                <td><span class="badge bg-outline-dark border text-dark">matches_list.html</span></td>
+                                <td>賽事結果簡覽與列表</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold"><span class="badge bg-light text-dark">賽事內容</span></td>
+                                <td><code class="code-badge text-primary">/matches/#/</code></td>
+                                <td><code>views.match_detail</code></td>
+                                <td><span class="badge bg-outline-dark border text-dark">match_detail.html</span></td>
+                                <td>單場賽事數據細節</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-light text-muted small">
+                <i class="bi bi-info-circle me-1"></i>所有核心路由皆定義於 <code class="code-badge">wc26/urls.py</code> 統一進行分流管理。
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-erd" class="mb-5 pt-3">
+        <div class="card-header bg-secondary text-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-table ms-3 me-2"></i>MySQL Entity-Relationship Diagram (ERD)</h5>
+        </div>  
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
+                        <span class="fw-bold"><i class="bi bi-shield-shaded me-1"></i> Teams (球隊主表 - Main Table)</span>
+                        <span class="badge bg-light text-primary">Core Entity</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-sm table-striped align-middle mb-0 small" style="table-layout: fixed;">
+                            <thead class="table-light text-secondary">
+                                <tr>
+                                    <th style="width: 28%;">Column</th>
+                                    <th style="width: 18%;">Type</th>
+                                    <th style="width: 22%;" class="text-center">Key</th>
+                                    <th style="width: 32%;">Content / Note</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><code class="fw-bold text-dark">team_id</code></td><td><span class="text-muted">int</span></td><td class="text-center"><span class="badge bg-danger">Primary</span></td><td>球隊編號</td></tr>
+                                <tr><td><code>team</code></td><td><span class="text-muted">varchar</span></td><td class="text-center"><span class="text-muted">-</span></td><td>球隊名稱</td></tr>
+                                <tr><td><code>code</code></td><td><span class="text-muted">varchar</span></td><td class="text-center"><span class="badge bg-warning text-dark">Unique</span></td><td>FIFA Code (外鍵對應)</td></tr>
+                                <tr><td><code>confederation</code></td><td><span class="text-muted">varchar</span></td><td class="text-center"><span class="text-muted">-</span></td><td>洲際足協</td></tr>
+                                <tr><td><code>rank</code></td><td><span class="text-muted">int</span></td><td class="text-center"><span class="text-muted">-</span></td><td>FIFA 排名</td></tr>
+                                <tr><td><code>elo</code></td><td><span class="text-muted">int</span></td><td class="text-center"><span class="text-muted">-</span></td><td>Elo 評分</td></tr>
+                                <tr><td><code>value_m</code></td><td><span class="text-muted">float</span></td><td class="text-center"><span class="text-muted">-</span></td><td>球隊總身價 (百萬歐元)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-header bg-success text-white py-2 d-flex justify-content-between align-items-center">
+                        <span class="fw-bold"><i class="bi bi-people-fill me-1"></i> Players (球員資料表)</span>
+                        <span class="badge bg-light text-success">1 : N with Teams</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-sm table-striped align-middle mb-0 small" style="table-layout: fixed;">
+                            <thead class="table-light text-secondary">
+                                <tr>
+                                    <th style="width: 28%;">Column</th>
+                                    <th style="width: 18%;">Type</th>
+                                    <th style="width: 22%;" class="text-center">Key</th>
+                                    <th style="width: 32%;">Content / Note</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><code class="fw-bold text-dark">player_id</code></td><td><span class="text-muted">int</span></td><td class="text-center"><span class="badge bg-danger">Primary</span></td><td>球員編號</td></tr>
+                                <tr><td><code>team_id</code></td><td><span class="text-muted">int</span></td><td class="text-center"><span class="badge bg-secondary">Foreign</span></td><td>指向 <code class="code-badge">teams.team_id</code></td></tr>
+                                <tr><td><code>name</code></td><td><span class="text-muted">varchar</span></td><td class="text-center"><span class="text-muted">-</span></td><td>球員名字</td></tr>
+                                <tr><td><code>position</code></td><td><span class="text-muted">varchar</span></td><td class="text-center"><span class="text-muted">-</span></td><td>戰術位置</td></tr>
+                                <tr><td><code>value_m</code></td><td><span class="text-muted">float</span></td><td class="text-center"><span class="text-muted">-</span></td><td>個人身價 (百萬歐元)</td></tr>
+                                <tr><td><code>age / caps</code></td><td><span class="text-muted">int</span></td><td class="text-center"><span class="text-muted">-</span></td><td>年齡 / 出場數</td></tr>
+                                <tr><td><code>height_cm</code></td><td><span class="text-muted">float</span></td><td class="text-center"><span class="text-muted">-</span></td><td>身高 (cm)</td></tr>
+                                <tr><td><code>club</code></td><td><span class="text-muted">varchar</span></td><td class="text-center"><span class="text-muted">-</span></td><td>所屬俱樂部</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-header text-white py-2 d-flex justify-content-between align-items-center" style="background-color: #6f42c1;">
+                        <span class="fw-bold"><i class="bi bi-trophy-fill me-1"></i> Matches (賽程主表)</span>
+                        <span class="badge bg-light text-dark">Match Base</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-sm table-striped align-middle mb-0 small" style="table-layout: fixed;">
+                            <thead class="table-light text-secondary">
+                                <tr>
+                                    <th style="width: 28%;">Column</th>
+                                    <th style="width: 18%;">Type</th>
+                                    <th style="width: 22%;" class="text-center">Key</th>
+                                    <th style="width: 32%;">Content / Note</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><code class="fw-bold text-dark">match_id</code></td><td><span class="text-muted">int</span></td><td class="text-center"><span class="badge bg-danger">Primary</span></td><td>比賽場次</td></tr>
+                                <tr><td><code>home_code</code> / <code>away_code</code></td><td><span class="text-muted">varchar</span></td><td class="text-center"><span class="badge bg-secondary">Foreign</span></td><td>指向 <code class="code-badge">teams.code</code></td></tr>
+                                <tr><td><code>date</code></td><td><span class="text-muted">date</span></td><td class="text-center"><span class="text-muted">-</span></td><td>比賽日期</td></tr>
+                                <tr><td><code>stage</code></td><td><span class="text-muted">varchar</span></td><td class="text-center"><span class="text-muted">-</span></td><td>賽事階段</td></tr>
+                                <tr><td><code>stadium</code> / <code>city</code></td><td><span class="text-muted">varchar</span></td><td class="text-center"><span class="text-muted">-</span></td><td>球場名稱 / 比賽城市</td></tr>
+                                <tr><td><code>score</code> / <code>penalty</code></td><td><span class="text-muted">int</span></td><td class="text-center"><span class="text-muted">-</span></td><td>得分與 PK 戰分數</td></tr>
+                                <tr><td><code>home_xg</code> / <code>away_xg</code></td><td><span class="text-muted">float</span></td><td class="text-center"><span class="text-muted">-</span></td><td>預期進球數 (xG)</td></tr>
+                                <tr><td><code>mvp</code> / <code>referee</code></td><td><span class="text-muted">varchar</span></td><td class="text-center"><span class="text-muted">-</span></td><td>單場 MVP / 主裁判</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-header bg-warning text-dark py-2 d-flex justify-content-between align-items-center">
+                        <span class="fw-bold"><i class="bi bi-bar-chart-fill me-1"></i> Stats (單場統計數據表)</span>
+                        <span class="badge bg-dark text-white">N : 1 with Matches/Teams</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-sm table-striped align-middle mb-0 small" style="table-layout: fixed;">
+                            <thead class="table-light text-secondary">
+                                <tr>
+                                    <th style="width: 28%;">Column</th>
+                                    <th style="width: 18%;">Type</th>
+                                    <th style="width: 22%;" class="text-center">Key</th>
+                                    <th style="width: 32%;">Content / Note</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><code class="fw-bold text-dark">id</code></td><td><span class="text-muted">int</span></td><td class="text-center"><span class="badge bg-danger">Primary</span></td><td>流水序號</td></tr>
+                                <tr><td><code>match_id</code></td><td><span class="text-muted">int</span></td><td class="text-center"><span class="badge bg-secondary">Foreign</span></td><td>指向 <code class="code-badge">matches.match_id</code></td></tr>
+                                <tr><td><code>team_id</code></td><td><span class="text-muted">int</span></td><td class="text-center"><span class="badge bg-secondary">Foreign</span></td><td>指向 <code class="code-badge">teams.team_id</code></td></tr>
+                                <tr><td><code>possession</code></td><td><span class="text-muted">int</span></td><td class="text-center"><span class="text-muted">-</span></td><td>控球率 (%)</td></tr>
+                                <tr><td><code>shots</code> / <code>on_target</code></td><td><span class="text-muted">int</span></td><td class="text-center"><span class="text-muted">-</span></td><td>射門次數 / 射正次數</td></tr>
+                                <tr><td><code>corners</code></td><td><span class="text-muted">int</span></td><td class="text-center"><span class="text-muted">-</span></td><td>角球數</td></tr>
+                                <tr><td><code>offsides / fouls</code></td><td><span class="text-muted">int</span></td><td class="text-center"><span class="text-muted">-</span></td><td>越位次數 / 犯規數</td></tr>
+                                <tr><td><code>saves</code></td><td><span class="text-muted">int</span></td><td class="text-center"><span class="text-muted">-</span></td><td>撲救次數</td></tr>                            
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-4">
+            
+            <div class="card-body p-4 text-center">
+                <img src="{% static 'core/assets/img/ER Diagram.png' %}" 
+                     class="img-fluid rounded border shadow-sm img-zoomable" 
+                     alt="MySQL ER Diagram 資料庫關聯圖" 
+                     style="cursor: pointer;">
+                <small class="text-muted d-block mt-2"><i class="bi bi-search me-1"></i>點擊圖片可放大檢視關聯細節與欄位設定</small>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-summary" class="mb-5 pt-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-secondary text-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-diagram-3 ms-3 me-2"></i>專題全景架構與知識導圖</h5>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row g-4 align-items-center">
+                    
+                    <div class="col-lg-7 text-center">
+                        <img src="{% static 'core/assets/img/system architecture.png' %}" 
+                             class="img-fluid rounded border shadow-sm img-zoomable" 
+                             alt="WC26 數據分析系統全景架構圖" 
+                             style="cursor: pointer; max-height: 550px;">
+                        <small class="text-muted d-block mt-2">
+                            <i class="bi bi-search me-1"></i>點擊圖片可放大檢視完整技術棧與流程
+                        </small>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="d-flex flex-column gap-3">
+                            
+                            <div class="p-3 bg-light rounded border">
+                                <h6 class="fw-bold text-primary mb-2">
+                                    <i class="bi bi-bar-chart-line me-2"></i>數據洞察層面
+                                </h6>
+                                <ul class="small text-muted lh-lg mb-0 ps-3">
+                                    <li><strong>多維戰力評估：</strong>結合球隊身價、年齡結構與身高數據，補充傳統數據盲點。</li>
+                                    <li><strong>排名機制比較：</strong>透過對比 FIFA 與 ELO 排名，驗證不同指標在賽果預測上的準確度。</li>
+                                    <li><strong>俱樂部供應鏈：</strong>深入分析頂級俱樂部對國家隊的人才輸送關係。</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-3 bg-light rounded border">
+                                <h6 class="fw-bold text-success mb-2">
+                                    <i class="bi bi-gear-wide-connected me-2"></i>系統技術層面
+                                </h6>
+                                <ul class="small text-muted lh-lg mb-0 ps-3">
+                                    <li><strong>後端建構  ：</strong><br>Django、Gunicorn、Nginx 設定。</li>
+                                    <li><strong>跨平台部署：</strong><br>以Windows為開發環境，Linux 為運行環境。</li>
+                                    <li><strong>知識模組化：</strong><br>建立系統結構關係圖表，提升系統可維護性與擴充性。</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-3 bg-primary bg-opacity-10 rounded text-center border border-primary border-opacity-25">
+                                <p class="mb-0 text-primary fw-bold small">
+                                    <i class="bi bi-trophy me-1"></i>
+                                    結合數據與 Web 技術，提供直觀、精準且具深度視覺化的 2026 世界盃數據決策平台。
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div> 
+
+<div class="modal fade" id="globalImageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-transparent border-0 shadow-none">
+            <div class="modal-body text-center p-0 position-relative">
+                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                <img id="globalModalImage" src="" class="img-fluid rounded shadow-lg border border-secondary" alt="">
+                <p id="globalModalCaption" class="text-white-50 mt-2 small mb-0"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const sections = document.querySelectorAll('section[id^="sec-"]');
+    const navLinks = document.querySelectorAll('#overview-nav .nav-link');
+
+    function changeActiveNav() {
+        let currentSectionId = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop - 150;
+            const sectionHeight = section.offsetHeight;
+            if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
+                currentSectionId = section.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === '#' + currentSectionId) {
+                link.classList.add('active');
+            }
+        });
+    }
+
+    window.addEventListener('scroll', changeActiveNav);
+
+    const modalElement = document.getElementById('globalImageModal');
+    if (modalElement && typeof bootstrap !== 'undefined') {
+        const globalModal = new bootstrap.Modal(modalElement);
+        const modalImg = document.getElementById('globalModalImage');
+        const modalCaption = document.getElementById('globalModalCaption');
+
+        document.querySelectorAll('.img-zoomable').forEach(img => {
+            img.addEventListener('click', function () {
+                modalImg.src = this.src;
+                modalImg.alt = this.alt;
+                modalCaption.textContent = this.alt;
+                globalModal.show();
+            });
+        });
+    }
+});
+</script>
+
+{% endblock %}

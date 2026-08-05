@@ -1,0 +1,285 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block body_class %}has-sidebar{% endblock %}
+
+{% block sidebar %}
+<div id="layoutSidenav_nav">
+    <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+        <div class="sb-sidenav-menu">
+            <div class="nav">
+                <div class="sb-sidenav-menu-heading">核心數據功能</div>
+                
+                <a class="nav-link py-3 {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+                    <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt text-primary"></i></div>
+                    球隊數據總覽
+                </a>
+                
+                <a class="nav-link py-3 {% if request.resolver_match.url_name == 'compare' %}active{% endif %}" href="{% url 'compare' %}">
+                    <div class="sb-nav-link-icon"><i class="fas fa-exchange-alt text-danger"></i></div>
+                    雙隊戰力比對
+                </a>
+
+                <a class="nav-link py-3 {% if request.resolver_match.url_name == 'matches_list' %}active{% endif %}" href="{% url 'matches_list' %}">
+                    <div class="sb-nav-link-icon"><i class="fas fa-trophy text-warning"></i></div>
+                    賽程與賽果列表
+                </a>
+            </div>
+        </div>
+        <div class="sb-sidenav-footer">
+            <div class="small">系統版本: v1.0</div>
+        </div>
+    </nav>
+</div>
+{% endblock %}
+
+{% block content %}
+<h1 class="mt-4 text-center">⚔️ 球隊戰力比對</h1>
+
+<div class="card mb-4 shadow-sm border-0">
+    <div class="card-body bg-light rounded">
+        <form method="GET" action="">
+            <div class="row text-center align-items-center">
+                <div class="col-md-5">
+                    <label class="form-label fw-bold text-primary fs-5 mb-2">🛡️ 球隊 A</label>
+                    <select name="team_a" class="form-select form-select-lg border-2 border-primary">
+                        <option value="">-- 請選擇球隊 A --</option>
+                        {% for team in all_teams %}
+                            <option value="{{ team.team_id }}" {% if team_a_id == team.team_id|slugify %}selected{% endif %}>
+                                {{ team.team }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-2 mt-4 mt-md-0">
+                    <span class="badge bg-danger fs-2 px-4 py-2 shadow">VS</span>
+                </div>
+                
+                <div class="col-md-5">
+                    <label class="form-label fw-bold text-info fs-5 mb-2">⚡ 球隊 B</label>
+                    <select name="team_b" class="form-select form-select-lg border-2 border-info">
+                        <option value="">-- 請選擇球隊 B --</option>
+                        {% for team in all_teams %}
+                            <option value="{{ team.team_id }}" {% if team_b_id == team.team_id|slugify %}selected{% endif %}>
+                                {{ team.team }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-md-4 offset-md-4">
+                    <button type="submit" class="btn btn-dark btn-lg w-100 fw-bold text-warning border-2 border-warning shadow-sm">
+                        🔥 雙方數據 PK
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if team_a_data and team_b_data %}
+    
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-dark text-white fw-bold fs-5">
+            <i class="fas fa-chart-bar me-2 text-warning"></i> 戰力指標正面交鋒
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover table-striped text-center align-middle mb-0 fs-5">
+                <thead class="table-secondary">
+                    <tr>
+                        <th style="width: 40%;" class="text-primary fw-bold">{{ team_a_data.team.team }}</th>
+                        <th style="width: 20%;" class="text-muted fw-bold">PK 項目</th>
+                        <th style="width: 40%;" class="text-info fw-bold">{{ team_b_data.team.team }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-bold fs-4 text-secondary">{{ team_a_data.team.confederation }}</td>
+                        <td class="text-muted small fw-bold">所屬足協</td>
+                        <td class="fw-bold fs-4 text-secondary">{{ team_b_data.team.confederation }}</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold text-danger">第 {{ team_a_data.team.rank }} 名 <small class="text-muted">(大會#{{ team_a_data.rank_in_48 }})</small></td>
+                        <td class="text-muted small fw-bold">FIFA排名</td>
+                        <td class="fw-bold text-danger">第 {{ team_b_data.team.rank }} 名 <small class="text-muted">(大會#{{ team_b_data.rank_in_48 }})</small></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold text-primary">{{ team_a_data.team.elo }} 分 <small class="text-muted">(大會#{{ team_a_data.elo_in_48 }})</small></td>
+                        <td class="text-muted small fw-bold">Elo 積分</td>
+                        <td class="fw-bold text-primary">{{ team_b_data.team.elo }} 分 <small class="text-muted">(大會#{{ team_b_data.elo_in_48 }})</small></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold text-success">{{ team_a_data.total_value|floatformat:2 }} 百萬歐元</td>
+                        <td class="text-muted small fw-bold">全隊總身價</td>
+                        <td class="fw-bold text-success">{{ team_b_data.total_value|floatformat:2 }} 百萬歐元</td>
+                    </tr>
+                    <tr>
+                        <td>{{ team_a_data.avg_height|floatformat:2 }} cm</td>
+                        <td class="text-muted small fw-bold">全隊平均身高</td>
+                        <td>{{ team_b_data.avg_height|floatformat:2 }} cm</td>
+                    </tr>
+                    <tr>
+                        <td>{{ team_a_data.avg_age|floatformat:2 }} 歲</td>
+                        <td class="text-muted small fw-bold">全隊平均年齡</td>
+                        <td>{{ team_b_data.avg_age|floatformat:2 }} 歲</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold text-dark">{{ team_a_data.avg_caps|floatformat:2 }} 場</td>
+                        <td class="text-muted small fw-bold">全隊平均出場數</td>
+                        <td class="fw-bold text-dark">{{ team_b_data.avg_caps|floatformat:2 }} 場</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white fw-bold fs-5">
+            <i class="fas fa-shield-alt me-2"></i> 各位置戰力對決
+        </div>
+        <div class="card-body bg-white p-3">
+            <div class="row">
+                <div class="col-md-6 border-end">
+                    <h5 class="text-center text-primary fw-bold mb-3">🛡️ {{ team_a_data.team.team }}</h5>
+                    <table class="table table-striped table-hover text-center align-middle">
+                        <thead class="table-dark">
+                            <tr><th>位置</th><th>球員人數</th><th>位置總身價</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for pos in team_a_data.position_stats %}
+                            <tr>
+                                <td><span class="badge bg-secondary fs-6">{{ pos.position }}</span></td>
+                                <td class="fw-bold">{{ pos.count }} 人</td>
+                                <td class="text-success fw-bold">{{ pos.total|floatformat:2 }} 百萬歐元</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="col-md-6">
+                    <h5 class="text-center text-info fw-bold mb-3">⚡ {{ team_b_data.team.team }}</h5>
+                    <table class="table table-striped table-hover text-center align-middle">
+                        <thead class="table-dark">
+                            <tr><th>位置</th><th>球員人數</th><th>位置總身價</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for pos in team_b_data.position_stats %}
+                            <tr>
+                                <td><span class="badge bg-secondary fs-6">{{ pos.position }}</span></td>
+                                <td class="fw-bold">{{ pos.count }} 人</td>
+                                <td class="text-success fw-bold">{{ pos.total|floatformat:2 }} 百萬歐元</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-warning text-dark fw-bold"><i class="fas fa-diamond me-1"></i> {{ team_a_data.team.team }}：身價最高 Top 4</div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-striped text-center align-middle mb-0">
+                        <thead class="table-warning small">
+                            <tr><th>名次</th><th>球員</th><th>位置</th><th>身價</th><th>出場數</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for p in team_a_data.top_players %}
+                            <tr>
+                                <td><span class="badge bg-danger">No.{{ forloop.counter }}</span></td>
+                                <td class="fw-bold text-start ps-2 text-truncate" style="max-width: 140px;">{{ p.name }}</td>
+                                <td><span class="badge bg-secondary">{{ p.position }}</span></td>
+                                <td class="text-success fw-bold">{{ p.value_m|floatformat:1 }}M</td>
+                                <td>{{ p.caps }}場</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-secondary text-white fw-bold"><i class="fas fa-award me-1"></i> {{ team_a_data.team.team }}：陣中元老 Top 4</div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-striped text-center align-middle mb-0">
+                        <thead class="table-dark small">
+                            <tr><th>名次</th><th>球員</th><th>位置</th><th>身價</th><th>出場數</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for p in team_a_data.senior_players %}
+                            <tr>
+                                <td><span class="badge bg-warning text-dark">No.{{ forloop.counter }}</span></td>
+                                <td class="fw-bold text-start ps-2 text-truncate" style="max-width: 140px;">{{ p.name }}</td>
+                                <td><span class="badge bg-secondary">{{ p.position }}</span></td>
+                                <td class="text-success">{{ p.value_m|floatformat:1 }}M</td>
+                                <td class="text-primary fw-bold">{{ p.caps }}場</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-warning text-dark fw-bold"><i class="fas fa-diamond me-1"></i> {{ team_b_data.team.team }}：身價最高 Top 4</div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-striped text-center align-middle mb-0">
+                        <thead class="table-warning small">
+                            <tr><th>名次</th><th>球員</th><th>位置</th><th>身價</th><th>出場數</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for p in team_b_data.top_players %}
+                            <tr>
+                                <td><span class="badge bg-danger">No.{{ forloop.counter }}</span></td>
+                                <td class="fw-bold text-start ps-2 text-truncate" style="max-width: 140px;">{{ p.name }}</td>
+                                <td><span class="badge bg-secondary">{{ p.position }}</span></td>
+                                <td class="text-success fw-bold">{{ p.value_m|floatformat:1 }}M</td>
+                                <td>{{ p.caps }}場</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-secondary text-white fw-bold"><i class="fas fa-award me-1"></i> {{ team_b_data.team.team }}：陣中元老 Top 4</div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-striped text-center align-middle mb-0">
+                        <thead class="table-dark small">
+                            <tr><th>名次</th><th>球員</th><th>位置</th><th>身價</th><th>出場數</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for p in team_b_data.senior_players %}
+                            <tr>
+                                <td><span class="badge bg-warning text-dark">No.{{ forloop.counter }}</span></td>
+                                <td class="fw-bold text-start ps-2 text-truncate" style="max-width: 140px;">{{ p.name }}</td>
+                                <td><span class="badge bg-secondary">{{ p.position }}</span></td>
+                                <td class="text-success">{{ p.value_m|floatformat:1 }}M</td>
+                                <td class="text-primary fw-bold">{{ p.caps }}場</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <div class="text-center text-muted my-5 py-5">
+        <i class="fas fa-balance-scale fs-1 mb-3"></i>
+        <p class="fs-4">請在上方下拉選單選擇兩支不同的球隊，並點擊「雙方數據 PK」按鈕開始對決！</p>
+    </div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends 'core/base.html' %}
+
+{% block body_class %}has-sidebar{% endblock %}
+
+{% block sidebar %}
+<div id="layoutSidenav_nav">
+    <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+        <div class="sb-sidenav-menu">
+            <div class="nav">
+                <div class="sb-sidenav-menu-heading">核心數據功能</div>
+                
+                <a class="nav-link py-3 {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+                    <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt text-primary"></i></div>
+                    球隊數據總覽
+                </a>
+                
+                <a class="nav-link py-3 {% if request.resolver_match.url_name == 'compare' %}active{% endif %}" href="{% url 'compare' %}">
+                    <div class="sb-nav-link-icon"><i class="fas fa-exchange-alt text-danger"></i></div>
+                    雙隊戰力比對
+                </a>
+
+                <a class="nav-link py-3 {% if request.resolver_match.url_name == 'matches_list' %}active{% endif %}" href="{% url 'matches_list' %}">
+                    <div class="sb-nav-link-icon"><i class="fas fa-trophy text-warning"></i></div>
+                    賽程與賽果列表
+                </a>
+            </div>
+        </div>
+        <div class="sb-sidenav-footer">
+            <div class="small">系統版本: v1.0</div>
+        </div>
+    </nav>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    
+    <a href="{% url 'matches_list' %}" class="btn btn-outline-secondary mb-4">
+        <i class="fa-solid fa-arrow-left"></i> 返回賽程列表
+    </a>
+
+    <div class="card mb-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #198754 0%, #0c4b2b 100%); color: white; border-radius: 16px;">
+        <div class="card-body text-center p-5">
+            <h5 class="text-uppercase tracking-wider text-warning fw-bold mb-3">{{ match.stage }}</h5>
+            
+            <div class="row align-items-center justify-content-center">
+                <div class="col-md-4">
+                    <h2 class="fw-bold mb-1">{{ match.home_team.team }}</h2>
+                    <span class="badge bg-light text-dark px-3 py-2 fs-6">{{ match.home_team.code }}</span>
+                </div>
+                
+                <div class="col-md-4 my-3 my-md-0">
+                    <h1 class="display-3 fw-bolder">
+                        {% if match.status == 'Completed' %}
+                            {{ match.home_score }} : {{ match.away_score }}
+                        {% else %}
+                            VS
+                        {% endif %}
+                    </h1>
+                    {% if match.result_type == 'Penalties' %}
+                        <div class="badge bg-danger fs-6">PK ({{ match.home_penalty }} : {{ match.away_penalty }})</div>
+                    {% endif %}
+                    <div class="small mt-2 text-white-50"><i class="fa-regular fa-calendar"></i> {{ match.date|date:"Y-m-d" }}</div>
+                </div>
+                
+                <div class="col-md-4">
+                    <h2 class="fw-bold mb-1">{{ match.away_team.team }}</h2>
+                    <span class="badge bg-light text-dark px-3 py-2 fs-6">{{ match.away_team.code }}</span>
+                </div>
+            </div>
+
+            <hr class="my-4 border-white-50">
+            
+            <div class="row text-white-50 small">
+                <div class="col-6 text-end"><i class="fa-solid fa-location-dot"></i> {{ match.stadium }} ({{ match.city }})</div>
+                <div class="col-6 text-start"><i class="fa-solid fa-user-tie"></i> 主審: {{ match.referee|default:"未定" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+        <div class="card-header bg-white border-0 pt-4 text-center">
+            <h3 class="fw-bold text-dark mb-0"><i class="fa-solid fa-chart-bar text-success"></i> 團隊戰術統計對決</h3>
+            <p class="text-muted small">MATCH TEAM STATISTICS</p>
+        </div>
+        <div class="card-body px-md-5 pb-5">
+            {% if home_stats and away_stats %}
+                
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between fw-bold mb-1">
+                        <span class="fs-5 text-success">{{ home_stats.possession }}%</span>
+                        <span>控球率</span>
+                        <span class="fs-5 text-success">{{ away_stats.possession }}%</span>
+                    </div>
+                    <div class="progress" style="height: 12px; border-radius: 6px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ ratios.possession }}%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between fw-bold mb-1">
+                        <span class="fs-5 text-success">{{ home_stats.shots }}</span>
+                        <span>總射門次數</span>
+                        <span class="fs-5 text-success">{{ away_stats.shots }}</span>
+                    </div>
+                    <div class="progress" style="height: 12px; border-radius: 6px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ ratios.shots }}%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between fw-bold mb-1">
+                        <span class="fs-5 text-success">{{ home_stats.on_target }}</span>
+                        <span>射正次數</span>
+                        <span class="fs-5 text-success">{{ away_stats.on_target }}</span>
+                    </div>
+                    <div class="progress" style="height: 12px; border-radius: 6px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ ratios.on_target }}%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between fw-bold mb-1">
+                        <span class="fs-5 text-success">{{ home_stats.corners }}</span>
+                        <span>角球</span>
+                        <span class="fs-5 text-success">{{ away_stats.corners }}</span>
+                    </div>
+                    <div class="progress" style="height: 12px; border-radius: 6px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ ratios.corners }}%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between fw-bold mb-1">
+                        <span class="fs-5 text-danger">{{ home_stats.fouls }}</span>
+                        <span>犯規次數</span>
+                        <span class="fs-5 text-danger">{{ away_stats.fouls }}</span>
+                    </div>
+                    <div class="progress" style="height: 12px; border-radius: 6px;">
+                        <div class="progress-bar bg-danger" role="progressbar" style="width: {{ ratios.fouls }}%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between fw-bold mb-1">
+                        <span class="fs-5 text-success">{{ home_stats.offsides }}</span>
+                        <span>越位</span>
+                        <span class="fs-5 text-success">{{ away_stats.offsides }}</span>
+                    </div>
+                    <div class="progress" style="height: 12px; border-radius: 6px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ ratios.offsides }}%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between fw-bold mb-1">
+                        <span class="fs-5 text-primary">{{ home_stats.saves }}</span>
+                        <span>守門員撲救</span>
+                        <span class="fs-5 text-primary">{{ away_stats.saves }}</span>
+                    </div>
+                    <div class="progress" style="height: 12px; border-radius: 6px;">
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: {{ ratios.saves }}%"></div>
+                    </div>
+                </div>
+
+                <div class="row mt-5 g-4 text-center">
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <h5 class="fw-bold text-success"><i class="fa-solid fa-star"></i> 單場最佳球員 (MVP)</h5>
+                            <p class="fs-4 fw-bold mb-0 text-dark">{{ match.mvp|default:"尚無數據" }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <h5 class="fw-bold text-dark"><i class="fa-solid fa-hands-holding"></i> 守門員對決</h5>
+                            <p class="mb-1">主隊守門: <strong>{{ match.home_keeper|default:"無" }}</strong></p>
+                            <p class="mb-0">客隊守門: <strong>{{ match.away_keeper|default:"無" }}</strong></p>
+                        </div>
+                    </div>
+                </div>
+
+            {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="fa-solid fa-circle-exclamation fa-3x mb-3 text-secondary"></i>
+                    <p class="fs-5 mb-0">本場比賽尚未提供詳細數據統計（或比賽尚未開打）。</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
